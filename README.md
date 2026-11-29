@@ -11,10 +11,10 @@ Labels found in the archive: `credit_card`, `credit_reporting`, `debt_collection
 ## Member 1 — data, EDA, training and evaluation
 
 1. Install dependencies: `pip install -r requirements.txt`.
-2. Inspect data and create plots: `python eda.py --data data/complaints_processed.csv`.
-3. Train a stratified 50,000-row sample: `python train.py --data data/complaints_processed.csv --output model --max-samples 50000`.
+2. Inspect data and create plots: `python member1/eda.py --data data/complaints_processed.csv`.
+3. Train a stratified 50,000-row sample: `python member1/train.py --data data/complaints_processed.csv --output member2/model --max-samples 50000`.
 4. For all usable rows, pass `--max-samples 0`. A GPU runtime is strongly recommended; full-dataset fine-tuning can take a long time and require substantial GPU memory.
-5. Evaluation is performed on a stratified held-out test split. The model folder contains the tokenizer, model weights/config, `label_mapping.json`, `classification_report.json`, and `confusion_matrix.json`. View summary metrics with `python evaluate.py --model model`.
+5. Evaluation is performed on a stratified held-out test split. The model folder contains the tokenizer, model weights/config, `label_mapping.json`, `classification_report.json`, and `confusion_matrix.json`. View summary metrics with `python member1/evaluate.py --model member2/model`.
 
 The data is already heavily normalized/cleaned in the supplied CSV. Do not apply stopword removal or stemming: Transformer tokenizers need normal sentence context. The training script only drops blank rows and duplicate records, and truncates token sequences at 256 tokens (configurable).
 
@@ -24,24 +24,24 @@ Member 1 gives Member 2 the complete `model/` folder produced by training. The f
 
 ## Member 2 — inference and application
 
-Place the trained `model/` directory beside `app.py`, `predict.py`, and `resolutions.json`. Launch the app:
+The training command above saves `model/` beside the Member 2 code. Launch the Streamlit app with:
 
 ```bash
-streamlit run app.py
+streamlit run member2/app.py
 ```
 
 `predict.py` exports `predict(text)` and `predict_with_resolution(text)`. Empty text is rejected; labels without a configured rule receive a generic support fallback. Confidence is the maximum softmax probability and should not be interpreted as a guarantee of correctness.
 
-For a gradient-styled interactive interface, install requirements and run `python gradio_app.py` from the Member 2 folder with the trained model beside it. In Colab, use `!python gradio_app.py`; Gradio will display a link to the interface.
+For a gradient-styled interactive interface, run `python member2/gradio_app.py`. In Colab, use `!python member2/gradio_app.py`; Gradio will display a link to the interface.
 
 ## Colab quick start
 
 Upload or mount the CSV, install packages with `!pip install -r requirements.txt`, and run the scripts with `!python ...`. For GPU, select **Runtime → Change runtime type → T4 GPU** (if available). A realistic sequence is:
 
 ```text
-!python eda.py --data complaints_processed.csv
-!python train.py --data complaints_processed.csv --output model --max-samples 50000
-!streamlit run app.py
+!python member1/eda.py --data complaints_processed.csv
+!python member1/train.py --data complaints_processed.csv --output member2/model --max-samples 50000
+!python member2/gradio_app.py
 ```
 
 To use the app in a hosted notebook, expose Streamlit using an approved tunnel or run it locally; do not put access tokens in the notebook.
