@@ -32,6 +32,8 @@ streamlit run app.py
 
 `predict.py` exports `predict(text)` and `predict_with_resolution(text)`. Empty text is rejected; labels without a configured rule receive a generic support fallback. Confidence is the maximum softmax probability and should not be interpreted as a guarantee of correctness.
 
+For a gradient-styled interactive interface, install requirements and run `python gradio_app.py` from the Member 2 folder with the trained model beside it. In Colab, use `!python gradio_app.py`; Gradio will display a link to the interface.
+
 ## Colab quick start
 
 Upload or mount the CSV, install packages with `!pip install -r requirements.txt`, and run the scripts with `!python ...`. For GPU, select **Runtime → Change runtime type → T4 GPU** (if available). A realistic sequence is:
