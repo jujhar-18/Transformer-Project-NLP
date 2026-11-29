@@ -1,51 +1,29 @@
 # Intelligent Customer Complaint Classification
 
-This project classifies complaint narratives into five `product` categories with a fine-tuned DistilBERT model and displays a rule-based support recommendation.
+A single-author project by **Jujhar Singh** that classifies complaint narratives with fine-tuned DistilBERT and recommends a support team using simple category rules.
 
-## Dataset and existing Colab work
+## Colab notebook
 
-The supplied archive contains `complaints_processed.csv` with columns `product` and `narrative`. Upload that CSV to Colab as shown in the original notebook; this repository intentionally does not store the large dataset or trained model weights. The notebooks expect the CSV at `/content/complaints_processed.csv`. The screenshot shows the initial Colab setup/upload cell; keep those existing cells unchanged. These scripts continue from that state and can also be copied into the notebook or run locally.
+Open [`notebooks/complaint_classification.ipynb`](notebooks/complaint_classification.ipynb) in Google Colab. Upload `complaints_processed.csv` as in the existing upload cell, then run the notebook from top to bottom. It includes EDA, stratified train/validation/test splits, fine-tuning, held-out metrics, model saving, prediction, and an interactive complaint form.
 
-Labels found in the archive: `credit_card`, `credit_reporting`, `debt_collection`, `mortgages_and_loans`, and `retail_banking`.
+The data columns are `product` and `narrative`; the known labels are `credit_card`, `credit_reporting`, `debt_collection`, `mortgages_and_loans`, and `retail_banking`. A 50,000-row stratified sample is used by default for practical Colab training. Set `MAX_SAMPLES = 0` to use every usable row. A GPU runtime is recommended.
 
-## Member 1 — data, EDA, training and evaluation
+## Local scripts and app
 
-1. Install dependencies: `pip install -r requirements.txt`.
-2. Inspect data and create plots: `python member1/eda.py --data data/complaints_processed.csv`.
-3. Train a stratified 50,000-row sample: `python member1/train.py --data data/complaints_processed.csv --output member2/model --max-samples 50000`.
-4. For all usable rows, pass `--max-samples 0`. A GPU runtime is strongly recommended; full-dataset fine-tuning can take a long time and require substantial GPU memory.
-5. Evaluation is performed on a stratified held-out test split. The model folder contains the tokenizer, model weights/config, `label_mapping.json`, `classification_report.json`, and `confusion_matrix.json`. View summary metrics with `python member1/evaluate.py --model member2/model`.
-
-The data is already heavily normalized/cleaned in the supplied CSV. Do not apply stopword removal or stemming: Transformer tokenizers need normal sentence context. The training script only drops blank rows and duplicate records, and truncates token sequences at 256 tokens (configurable).
-
-## Handoff
-
-Member 1 gives Member 2 the complete `model/` folder produced by training. The folder contains its own label mapping and tokenizer, so no separate pickle encoder is needed. Keep `resolutions.json` keys identical to model labels.
-
-## Member 2 — inference and application
-
-The training command above saves `model/` beside the Member 2 code. Launch the Streamlit app with:
+Install packages with `pip install -r requirements.txt`. Place the CSV at `data/complaints_processed.csv`, then run EDA and training:
 
 ```bash
-streamlit run member2/app.py
+python eda.py --data data/complaints_processed.csv
+python train.py --data data/complaints_processed.csv --output model --max-samples 50000
+python evaluate.py --model model
 ```
 
-`predict.py` exports `predict(text)` and `predict_with_resolution(text)`. Empty text is rejected; labels without a configured rule receive a generic support fallback. Confidence is the maximum softmax probability and should not be interpreted as a guarantee of correctness.
+Put the trained `model/` beside the inference/app files. Start the Streamlit app with `streamlit run app.py`, or the gradient-styled Gradio interface with `python gradio_app.py`.
 
-For a gradient-styled interactive interface, run `python member2/gradio_app.py`. In Colab, use `!python member2/gradio_app.py`; Gradio will display a link to the interface.
+## Data and model files
 
-## Colab quick start
+The CSV and trained model weights are not stored in this repository. Upload the CSV to Colab, and train the model from the notebook. The saved model folder contains the tokenizer, model weights/configuration, label mapping, and evaluation report.
 
-Upload or mount the CSV, install packages with `!pip install -r requirements.txt`, and run the scripts with `!python ...`. For GPU, select **Runtime → Change runtime type → T4 GPU** (if available). A realistic sequence is:
+## Note
 
-```text
-!python member1/eda.py --data complaints_processed.csv
-!python member1/train.py --data complaints_processed.csv --output member2/model --max-samples 50000
-!python member2/gradio_app.py
-```
-
-To use the app in a hosted notebook, expose Streamlit using an approved tunnel or run it locally; do not put access tokens in the notebook.
-
-## Important limitations
-
-This is a student demonstration, not a production decision system. The dataset is imbalanced and model recommendations should be reviewed by a person. Resolution text is generic guidance, not financial or legal advice. Evaluate per-class scores before making claims about performance.
+This is an educational demonstration. Its predictions and generic recommendations should be reviewed by a person; confidence is not a guarantee of correctness.
