@@ -1,0 +1,8 @@
+# Dataset and trained weights are uploaded separately in Colab; do not commit them.
+data/
+model/
+training_checkpoints/
+eda_output/
+__pycache__/
+*.py[cod]
+*.zip
